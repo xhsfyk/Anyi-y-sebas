@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>💘 Anyi & Sebas Quiz 💘</title>
+  <style>
+    body {
+      background: linear-gradient(to bottom right, #a1c4fd, #c2e9fb);
+      font-family: 'Comic Sans MS', cursive;
+      text-align: center;
+      color: #333;
+      padding: 40px;
+      overflow: hidden;
+    }
+
+    h1 {
+      color: #ff4081;
+      font-size: 2.8em;
+      margin-bottom: 10px;
+      text-shadow: 2px 2px #fff;
+    }
+
+    h2 {
+      color: #555;
+      font-weight: normal;
+      margin-bottom: 30px;
+    }
+
+    .question {
+      font-size: 22px;
+      margin: 30px 0 15px;
+    }
+
+    button {
+      background: #fff;
+      color: #ff4081;
+      border: 2px solid #ff4081;
+      padding: 10px 25px;
+      margin: 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.3s;
+      font-size: 16px;
+    }
+
+    button:hover {
+      background: #ff4081;
+      color: #fff;
+      transform: scale(1.05);
+    }
+
+    #result {
+      margin-top: 25px;
+      font-size: 20px;
+      color: #444;
+      font-weight: bold;
+    }
+
+    footer {
+      margin-top: 50px;
+      font-size: 14px;
+      color: #666;
+    }
+
+    #game, #startScreen {
+      display: none;
+    }
+
+    .heart {
+      position: absolute;
+      font-size: 20px;
+      color: #ff69b4;
+      animation: fall 4s linear infinite;
+    }
+
+    @keyframes fall {
+      0% { transform: translateY(-10px); opacity: 1; }
+      100% { transform: translateY(800px); opacity: 0; }
+    }
+
+    #startScreen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 70vh;
+    }
+
+    #startBtn {
+      background-color: #ff4081;
+      color: white;
+      font-size: 20px;
+      border: none;
+      padding: 15px 40px;
+      border-radius: 15px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    #startBtn:hover {
+      background-color: #ff79a1;
+      transform: scale(1.1);
+    }
+  </style>
+</head>
+<body>
+  <h1>💞 Anyi & Sebas 💞</h1>
+
+  <!-- Pantalla de inicio -->
+  <div id="startScreen">
+    <h2>¿Listo para demostrar cuánto me conoces, Sebas? 💋</h2>
+    <button id="startBtn">💘 Comenzar 💘</button>
+  </div>
+
+  <!-- Juego -->
+  <div id="game">
+    <div class="question" id="question"></div>
+    <div id="answers"></div>
+    <div id="result"></div>
+  </div>
+
+  <footer>Hecho con amor por Anyi para Sebas 💖</footer>
+
+  <!-- Música de fondo -->
+  <audio id="bgMusic" loop>
+    <source src="https://cdn.pixabay.com/audio/2024/07/01/audio_207cd5686f.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- Sonidos de respuesta -->
+  <audio id="correctSound" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_c9bcdc7ec2.mp3?filename=correct-2-46134.mp3"></audio>
+  <audio id="wrongSound" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_09c2c52d17.mp3?filename=wrong-buzzer-6268.mp3"></audio>
+
+  <script>
+    // ❤ Efecto de corazones flotando
+    function crearCorazon() {
+      const heart = document.createElement("div");
+      heart.className = "heart";
+      heart.style.left = Math.random() * 100 + "vw";
+      heart.style.animationDuration = Math.random() * 3 + 2 + "s";
+      heart.textContent = "💖";
+      document.body.appendChild(heart);
+      setTimeout(() => heart.remove(), 5000);
+    }
+    setInterval(crearCorazon, 600);
+
+    // 🎵 Elementos de audio
+    const music = document.getElementById("bgMusic");
+    const soundCorrect = document.getElementById("correctSound");
+    const soundWrong = document.getElementById("wrongSound");
+
+    // 📋 Preguntas
+    const preguntas = [
+      {
+        texto: "¿Porqué emepzamos a hablar?",
+        opciones: ["Por la escuela", "Por mi silla", "Por un proyecto", "Por que si"],
+        correcta: 1
+      },
+      {
+        texto: "¿Cuál es la comida favorita de Anyi?",
+        opciones: ["Tacos 🌮", "Sushi 🍣", "Pizza 🍕", "Hamburguesa 🍔"],
+        correcta: 1
+      },
+      {
+        texto: "¿Qué le gusta mas a Sebas?",
+        opciones: ["Dormir 😴", "Estar con Anyi 💕", "Jugar videojuegos 🎮", "Comer 🍫"],
+        correcta: 1
+      },
+      {
+        texto: "¿Qué color representa mejor nuestra relación?",
+        opciones: ["Rojo ❤", "Azul 💙", "Rosa 💗", "Verde 💚"],
+        correcta: 0
+      },
+      {
+        texto: "¿Quién dice 'te amo' más veces? 😅",
+        opciones: ["Sebas", "Anyi", "Los dos al mismo tiempo 💞"],
+        correcta: 2
+      }
+    ];
+
+    // 🔹 Variables del juego
+    let indice = 0;
+    const questionEl = document.getElementById("question");
+    const answersEl = document.getElementById("answers");
+    const resultEl = document.getElementById("result");
+
+    // 🕹 Mostrar una pregunta
+    function mostrarPregunta() {
+      const p = preguntas[indice];
+      questionEl.textContent = p.texto;
+      answersEl.innerHTML = "";
+      resultEl.textContent = "";
+      p.opciones.forEach((opcion, i) => {
+        const btn = document.createElement("button");
+        btn.textContent = opcion;
+        btn.onclick = () => verificarRespuesta(i);
+        answersEl.appendChild(btn);
+      });
+    }
+
+    // ✅❌ Verificar respuesta
+    function verificarRespuesta(i) {
+      if (i === preguntas[indice].correcta) {
+        resultEl.textContent = "💖 ¡Correcto, me conoces muy bien!";
+        soundCorrect.play();
+      } else {
+        resultEl.textContent = "😅 No era esa, pero igual te amo ❤";
+        soundWrong.play();
+      }
+
+      indice++;
+      if (indice < preguntas.length) {
+        setTimeout(mostrarPregunta, 1500);
+      } else {
+        setTimeout(() => {
+          questionEl.textContent = "🎉 ¡Terminaste el quiz!";
+          answersEl.innerHTML = "";
+          resultEl.innerHTML = "Te amo como no puedes imaginarlo, Mi amor 💞<br><br>💫 Gracias por ser tú 💫";
+        }, 1500);
+      }
+    }
+
+    // 💌 Pantalla de inicio
+    const startBtn = document.getElementById("startBtn");
+    const startScreen = document.getElementById("startScreen");
+    const gameDiv = document.getElementById("game");
+
+    startBtn.onclick = () => {
+      startScreen.style.display = "none";
+      gameDiv.style.display = "block";
+      music.play();
+      mostrarPregunta();
+    };
+  </script>
+</body>
+</html>
